@@ -1,0 +1,183 @@
+"""
+Bright Minds Academy - Equipment Booking System
+
+This program helps staff manage classroom equipment bookings.
+It uses lists and dictionaries instead of a database.
+
+Main features:
+- Add new equipment
+- Record bookings (student + equipment + date)
+- View booking records and booking status
+- Search bookings by student or equipment
+"""
+
+from datetime import datetime
+
+# DATA REPOSITORY
+# This dictionary stores all system data in one place.
+data_repository = {
+    "equipment": [
+        "Laptop 1",
+        "Laptop 2",
+        "Projector A",
+        "Tablet 1"
+    ],
+    "bookings": []
+}
+
+
+def is_valid_date(date_text):
+    """Checks if the date is in YYYY-MM-DD format."""
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+
+def add_equipment():
+    """Adds a new equipment item to the system."""
+    equipment = input("Enter equipment name: ").strip()
+
+    if equipment == "":
+        print("Equipment name cannot be empty.\n")
+        return
+
+    if equipment in data_repository["equipment"]:
+        print("Equipment already exists.\n")
+        return
+
+    data_repository["equipment"].append(equipment)
+    print("Equipment added successfully.\n")
+
+
+def record_booking():
+    """Records a booking for a specific student, equipment, and date."""
+    student = input("Enter student name: ").strip()
+    equipment = input("Enter equipment name: ").strip()
+    date = input("Enter booking date (YYYY-MM-DD): ").strip()
+
+    if student == "" or equipment == "" or date == "":
+        print("All fields are required.\n")
+        return
+
+    if equipment not in data_repository["equipment"]:
+        print("This equipment does not exist.\n")
+        return
+
+    if not is_valid_date(date):
+        print("Invalid date format. Please use YYYY-MM-DD.\n")
+        return
+
+    for booking in data_repository["bookings"]:
+        if booking["equipment"] == equipment and booking["date"] == date:
+            print("This equipment is already booked for that date.\n")
+            return
+
+    booking = {
+        "student": student,
+        "equipment": equipment,
+        "date": date
+    }
+
+    data_repository["bookings"].append(booking)
+    print("Booking recorded successfully.\n")
+
+
+def view_bookings():
+    """Displays all booking records."""
+    if not data_repository["bookings"]:
+        print("No bookings found.\n")
+        return
+
+    print("\nBooking Records:")
+    for booking in data_repository["bookings"]:
+        print(
+            f"Student: {booking['student']} | "
+            f"Equipment: {booking['equipment']} | "
+            f"Date: {booking['date']}"
+        )
+    print()
+
+
+def view_equipment_status():
+    """Shows equipment booking status for a specific date."""
+    date = input("Enter date to check (YYYY-MM-DD): ").strip()
+
+    if date == "":
+        print("Date cannot be empty.\n")
+        return
+
+    if not is_valid_date(date):
+        print("Invalid date format. Please use YYYY-MM-DD.\n")
+        return
+
+    print(f"\nEquipment status for {date}:")
+    for equipment in data_repository["equipment"]:
+        booked = False
+        for booking in data_repository["bookings"]:
+            if booking["equipment"] == equipment and booking["date"] == date:
+                print(f"{equipment}: BOOKED by {booking['student']}")
+                booked = True
+                break
+        if not booked:
+            print(f"{equipment}: AVAILABLE")
+    print()
+
+
+def search_booking():
+    """Searches bookings by student name or equipment name."""
+    search_term = input("Enter student or equipment name: ").strip().lower()
+
+    if search_term == "":
+        print("Search term cannot be empty.\n")
+        return
+
+    found = False
+    print("\nSearch Results:")
+    for booking in data_repository["bookings"]:
+        if search_term in booking["student"].lower() or search_term in booking["equipment"].lower():
+            print(
+                f"Student: {booking['student']} | "
+                f"Equipment: {booking['equipment']} | "
+                f"Date: {booking['date']}"
+            )
+            found = True
+
+    if not found:
+        print("No matching bookings found.")
+    print()
+
+
+def main_menu():
+    """Main menu for the booking system."""
+    while True:
+        print("=== Bright Minds Academy Booking System ===")
+        print("1. Add new equipment")
+        print("2. Record booking")
+        print("3. View booking records")
+        print("4. View equipment booking status by date")
+        print("5. Search booking")
+        print("6. Exit")
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            add_equipment()
+        elif choice == "2":
+            record_booking()
+        elif choice == "3":
+            view_bookings()
+        elif choice == "4":
+            view_equipment_status()
+        elif choice == "5":
+            search_booking()
+        elif choice == "6":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid option. Try again.\n")
+
+
+if __name__ == "__main__":
+    main_menu()  
