@@ -11,17 +11,20 @@ Main features:
 - Search bookings by student or equipment
 """
 
+# Import datetime module to validate dates
 from datetime import datetime
 
 # DATA REPOSITORY
 # This dictionary stores all system data in one place.
 data_repository = {
+    # List of available equipment
     "equipment": [
         "Laptop 1",
         "Laptop 2",
         "Projector A",
         "Tablet 1"
     ],
+    # List to store booking records
     "bookings": []
 }
 
@@ -29,68 +32,83 @@ data_repository = {
 def is_valid_date(date_text):
     """Checks if the date is in YYYY-MM-DD format."""
     try:
+        # Try to convert input into a valid date
         datetime.strptime(date_text, "%Y-%m-%d")
         return True
     except ValueError:
+        # Return False if format is invalid
         return False
 
 
 def add_equipment():
     """Adds a new equipment item to the system."""
+    # Get equipment name from user
     equipment = input("Enter equipment name: ").strip()
 
+    # Check if input is empty
     if equipment == "":
         print("Equipment name cannot be empty.\n")
         return
 
+    # Check if equipment already exists
     if equipment in data_repository["equipment"]:
         print("Equipment already exists.\n")
         return
 
+    # Add equipment to list
     data_repository["equipment"].append(equipment)
     print("Equipment added successfully.\n")
 
 
 def record_booking():
     """Records a booking for a specific student, equipment, and date."""
+    # Get booking details from user
     student = input("Enter student name: ").strip()
     equipment = input("Enter equipment name: ").strip()
     date = input("Enter booking date (YYYY-MM-DD): ").strip()
 
+    # Validate empty fields
     if student == "" or equipment == "" or date == "":
         print("All fields are required.\n")
         return
 
+    # Check if equipment exists
     if equipment not in data_repository["equipment"]:
         print("This equipment does not exist.\n")
         return
 
+    # Validate date format
     if not is_valid_date(date):
         print("Invalid date format. Please use YYYY-MM-DD.\n")
         return
 
+    # Check for booking conflict
     for booking in data_repository["bookings"]:
         if booking["equipment"] == equipment and booking["date"] == date:
             print("This equipment is already booked for that date.\n")
             return
 
+    # Create booking record
     booking = {
         "student": student,
         "equipment": equipment,
         "date": date
     }
 
+    # Save booking in list
     data_repository["bookings"].append(booking)
     print("Booking recorded successfully.\n")
 
 
 def view_bookings():
     """Displays all booking records."""
+    # Check if there are no bookings
     if not data_repository["bookings"]:
         print("No bookings found.\n")
         return
 
     print("\nBooking Records:")
+    # Loop through all bookings and display them
     for booking in data_repository["bookings"]:
         print(
             f"Student: {booking['student']} | "
@@ -102,24 +120,30 @@ def view_bookings():
 
 def view_equipment_status():
     """Shows equipment booking status for a specific date."""
+    # Get date input from user
     date = input("Enter date to check (YYYY-MM-DD): ").strip()
 
+    # Validate empty input
     if date == "":
         print("Date cannot be empty.\n")
         return
 
+    # Validate date format
     if not is_valid_date(date):
         print("Invalid date format. Please use YYYY-MM-DD.\n")
         return
 
     print(f"\nEquipment status for {date}:")
+    # Loop through each equipment item
     for equipment in data_repository["equipment"]:
         booked = False
+        # Check if equipment is booked on that date
         for booking in data_repository["bookings"]:
             if booking["equipment"] == equipment and booking["date"] == date:
                 print(f"{equipment}: BOOKED by {booking['student']}")
                 booked = True
                 break
+        # If not booked, mark as available
         if not booked:
             print(f"{equipment}: AVAILABLE")
     print()
@@ -127,14 +151,17 @@ def view_equipment_status():
 
 def search_booking():
     """Searches bookings by student name or equipment name."""
+    # Get search input and convert to lowercase
     search_term = input("Enter student or equipment name: ").strip().lower()
 
+    # Validate empty input
     if search_term == "":
         print("Search term cannot be empty.\n")
         return
 
     found = False
     print("\nSearch Results:")
+    # Search through bookings
     for booking in data_repository["bookings"]:
         if search_term in booking["student"].lower() or search_term in booking["equipment"].lower():
             print(
@@ -144,6 +171,7 @@ def search_booking():
             )
             found = True
 
+    # If no results found
     if not found:
         print("No matching bookings found.")
     print()
@@ -151,6 +179,7 @@ def search_booking():
 
 def main_menu():
     """Main menu for the booking system."""
+    # Loop to keep program running
     while True:
         print("=== Bright Minds Academy Booking System ===")
         print("1. Add new equipment")
@@ -160,8 +189,10 @@ def main_menu():
         print("5. Search booking")
         print("6. Exit")
 
+        # Get user choice
         choice = input("Choose an option: ").strip()
 
+        # Execute selected option
         if choice == "1":
             add_equipment()
         elif choice == "2":
@@ -176,8 +207,10 @@ def main_menu():
             print("Goodbye!")
             break
         else:
+            # Handle invalid input
             print("Invalid option. Try again.\n")
 
 
+# Run the main menu when program starts
 if __name__ == "__main__":
-    main_menu()  
+    main_menu()
