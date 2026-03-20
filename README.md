@@ -4,10 +4,10 @@ This Python program was created to help Bright Minds Academy manage their equipm
 
 ## Features
 
-- Add new equipment
-- Record equipment bookings
-- View booking records
-- Search bookings by student name or equipment name
+Add new equipment
+Record equipment bookings
+View booking records
+Search bookings by student name or equipment name
 
 ## Technology Used
 
